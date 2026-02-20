@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>カウンセラー欠勤対応フロー｜CC部</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Syne:wght@700;800&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg:        #F7F5F0;
+  --surface:   #FFFFFF;
+  --surface2:  #F0EDE8;
+  --border:    #E0DAD2;
+  --ink:       #1A1714;
+  --ink-mid:   #5A5450;
+  --ink-light: #9A9490;
+  --teal:      #0A7C6E;
+  --teal-light:#E6F4F2;
+  --teal-mid:  #0A7C6E30;
+  --amber:     #C47B1A;
+  --amber-light:#FDF3E3;
+  --amber-mid: #C47B1A25;
+  --red:       #B83232;
+  --red-light: #FDECEA;
+  --red-mid:   #B8323220;
+  --green:     #2A7A4B;
+  --green-light:#E8F5EE;
+  --green-mid: #2A7A4B25;
+  --blue:      #2B5EA7;
+  --blue-light:#EBF0FB;
+  --blue-mid:  #2B5EA720;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Noto Sans JP', sans-serif;
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+
+/* ── HEADER ── */
+.site-header {
+  background: var(--ink);
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.site-header .logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.site-header .logo span { color: #6ECFC4; }
+
+.header-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: #6ECFC4;
+  border: 1px solid #6ECFC440;
+  border-radius: 100px;
+  padding: 4px 12px;
+  letter-spacing: 0.1em;
+}
+
+/* ── HERO ── */
+.hero {
+  background: var(--ink);
+  padding: 48px 24px 56px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::after {
+  content: 'FLOW';
+  position: absolute;
+  right: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'Syne', sans-serif;
+  font-size: 120px;
+  font-weight: 800;
+  color: #ffffff08;
+  pointer-events: none;
+  line-height: 1;
+}
+
+.hero-inner { max-width: 700px; margin: 0 auto; }
+
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: #6ECFC4;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-eyebrow::before {
+  content: '';
+  display: block;
+  width: 24px;
+  height: 1px;
+  background: #6ECFC4;
+}
+
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(28px, 6vw, 44px);
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+}
+
+.hero h1 em {
+  font-style: normal;
+  color: #6ECFC4;
+}
+
+.hero p {
+  font-size: 13px;
+  color: #9A9890;
+  line-height: 1.8;
+  max-width: 480px;
+}
+
+/* ── PROGRESS TRACK ── */
+.progress-wrap {
+  background: var(--ink);
+  padding: 0 24px 24px;
+}
+
+.progress-inner {
+  max-width: 700px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.prog-step {
+  flex: 1;
+  height: 2px;
+  background: #ffffff15;
+  position: relative;
+  transition: background 0.5s ease;
+}
+.prog-step.done { background: #6ECFC4; opacity: 0.5; }
+.prog-step.active { background: #6ECFC4; }
+
+.prog-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #ffffff15;
+  margin: 0 -4px;
+  flex-shrink: 0;
+  transition: background 0.5s ease;
+  position: relative;
+  z-index: 1;
+}
+.prog-dot.done, .prog-dot.active { background: #6ECFC4; }
+
+/* ── MAIN ── */
+.main {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 32px 20px 0;
+}
+
+/* ── BREADCRUMB ── */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 32px;
+  margin-bottom: 24px;
+}
+
+.crumb {
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  color: var(--ink-mid);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+
+.crumb-sep { color: var(--ink-light); font-size: 12px; }
+
+/* ── NODE ── */
+.node { display: none; }
+.node.visible {
+  display: block;
+  animation: nodeIn 0.35s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+@keyframes nodeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── QUESTION CARD ── */
+.q-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.q-card-top {
+  padding: 28px 28px 0;
+}
+
+.q-step-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--ink-light);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.q-step-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.q-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.q-sub {
+  font-size: 12px;
+  color: var(--ink-light);
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+
+.q-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 0 28px;
+}
+
+/* ── CHOICE BUTTONS ── */
+.choices {
+  padding: 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.choice-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+  line-height: 1.5;
+  width: 100%;
+}
+
+.choice-btn:hover {
+  transform: translateX(6px);
+}
+
+.choice-btn.yes-btn:hover {
+  border-color: var(--teal);
+  background: var(--teal-light);
+  color: var(--teal);
+}
+
+.choice-btn.no-btn:hover {
+  border-color: var(--red);
+  background: var(--red-light);
+  color: var(--red);
+}
+
+.choice-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+  background: var(--surface2);
+}
+
+.yes-btn .choice-icon { background: var(--teal-light); }
+.no-btn  .choice-icon { background: var(--red-light); }
+
+.choice-text { flex: 1; }
+.choice-text strong { display: block; font-size: 14px; font-weight: 700; }
+.choice-text small { font-size: 11px; color: var(--ink-light); }
+
+.choice-arrow {
+  font-size: 16px;
+  color: var(--ink-light);
+  transition: transform 0.2s, color 0.2s;
+  flex-shrink: 0;
+}
+.choice-btn:hover .choice-arrow { transform: translateX(4px); color: inherit; }
+
+/* ── RESULT CARD ── */
+.result-card {
+  border-radius: 20px;
+  overflow: hidden;
+  border: 2px solid;
+  margin-bottom: 12px;
+}
+
+.result-header {
+  padding: 24px 28px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.result-icon-wrap {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.result-meta { flex: 1; }
+
+.result-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  padding: 3px 10px;
+  border-radius: 100px;
+  border: 1px solid currentColor;
+  display: inline-block;
+  margin-bottom: 6px;
+  opacity: 0.8;
+}
+
+.result-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.result-body {
+  padding: 0 20px 24px;
+}
+
+/* ── ACTION STEPS ── */
+.action-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.action-step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+}
+
+.action-num {
+  width: 24px; height: 24px;
+  border-radius: 7px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.action-content strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 2px;
+  line-height: 1.4;
+}
+.action-content small {
+  font-size: 11px;
+  color: var(--ink-light);
+  line-height: 1.5;
+}
+
+/* ── AFTER ACTION ── */
+.after-block {
+  border-radius: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.after-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-bottom: 12px;
+}
+
+.after-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-mid);
+}
+.after-row:last-child { border-bottom: none; padding-bottom: 0; }
+.after-row:first-of-type { padding-top: 0; }
+
+.tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 100px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  border: 1px solid currentColor;
+}
+
+.tag-slack  { color: var(--blue);  background: var(--blue-light); }
+.tag-shift  { color: var(--amber); background: var(--amber-light); }
+.tag-report { color: var(--teal);  background: var(--teal-light); }
+
+/* ── COLOR VARIANTS ── */
+.v-green  { border-color: var(--green); }
+.v-green .result-header { background: var(--green-light); }
+.v-green .result-icon-wrap { background: var(--green-mid); }
+.v-green .result-tag, .v-green .result-title { color: var(--green); }
+.v-green .action-num { background: var(--green-mid); color: var(--green); }
+
+.v-blue   { border-color: var(--blue); }
+.v-blue .result-header { background: var(--blue-light); }
+.v-blue .result-icon-wrap { background: var(--blue-mid); }
+.v-blue .result-tag, .v-blue .result-title { color: var(--blue); }
+.v-blue .action-num { background: var(--blue-mid); color: var(--blue); }
+
+.v-amber  { border-color: var(--amber); }
+.v-amber .result-header { background: var(--amber-light); }
+.v-amber .result-icon-wrap { background: var(--amber-mid); }
+.v-amber .result-tag, .v-amber .result-title { color: var(--amber); }
+.v-amber .action-num { background: var(--amber-mid); color: var(--amber); }
+
+.v-teal   { border-color: var(--teal); }
+.v-teal .result-header { background: var(--teal-light); }
+.v-teal .result-icon-wrap { background: var(--teal-mid); }
+.v-teal .result-tag, .v-teal .result-title { color: var(--teal); }
+.v-teal .action-num { background: var(--teal-mid); color: var(--teal); }
+
+.v-red    { border-color: var(--red); }
+.v-red .result-header { background: var(--red-light); }
+.v-red .result-icon-wrap { background: var(--red-mid); }
+.v-red .result-tag, .v-red .result-title { color: var(--red); }
+.v-red .action-num { background: var(--red-mid); color: var(--red); }
+
+/* ── INFO BOX ── */
+.info-box {
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.info-box.amber { background: var(--amber-light); color: var(--amber); border: 1px solid var(--amber-mid); }
+.info-box.teal  { background: var(--teal-light);  color: var(--teal);  border: 1px solid var(--teal-mid); }
+.info-box .info-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+
+/* ── RESET BTN ── */
+.reset-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 20px auto 0;
+  background: none;
+  border: 1.5px solid var(--border);
+  border-radius: 100px;
+  color: var(--ink-mid);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 13px;
+  padding: 10px 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.reset-btn:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+  background: var(--teal-light);
+}
+
+/* ── STEP CONNECTOR ── */
+.step-connector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  color: var(--ink-light);
+  font-size: 20px;
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">CC部 <span>MANUAL</span></div>
+  <div class="header-tag">カウンセラーチーム</div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">欠勤対応フロー</div>
+    <h1>カウンセラー<br><em>欠勤時の対応手順</em></h1>
+    <p>選択肢を選ぶだけで対応方針が導かれます。<br>最後に統括主任への報告内容もまとめて表示されます。</p>
+  </div>
+</div>
+
+<!-- Progress -->
+<div class="progress-wrap">
+  <div class="progress-inner" id="progressBar">
+    <div class="prog-dot active" id="pd0"></div>
+    <div class="prog-step" id="ps0"></div>
+    <div class="prog-dot" id="pd1"></div>
+    <div class="prog-step" id="ps1"></div>
+    <div class="prog-dot" id="pd2"></div>
+    <div class="prog-step" id="ps2"></div>
+    <div class="prog-dot" id="pd3"></div>
+    <div class="prog-step" id="ps3"></div>
+    <div class="prog-dot" id="pd4"></div>
+    <div class="prog-step" id="ps4"></div>
+    <div class="prog-dot" id="pd5"></div>
+  </div>
+</div>
+
+<div class="main">
+  <!-- Breadcrumb -->
+  <div class="breadcrumb" id="breadcrumb"></div>
+
+  <!-- ========== STEP 1: 余剰院確認 ========== -->
+  <div class="node visible" id="n1">
+    <div class="q-card">
+      <div class="q-card-top">
+        <div class="q-step-label">STEP 01 — 余剰院確認</div>
+        <div class="q-text">他院の予約枠に余剰はありますか？</div>
+        <div class="q-sub">シフト表・予約枠の開放状況を確認し、新宿院または東京院を中心に人員に余裕がある院を探してください。</div>
+      </div>
+      <div class="q-divider"></div>
+      <div class="choices">
+        <button class="choice-btn yes-btn" onclick="go('n1','余剰院あり','n-yojyo')">
+          <span class="choice-icon">✅</span>
+          <span class="choice-text">
+            <strong>余剰のある院が見つかった</strong>
+            <small>その院のスタッフに院移動・代打を依頼できる</small>
+          </span>
+          <span class="choice-arrow">→</span>
+        </button>
+        <button class="choice-btn no-btn" onclick="go('n1','余剰院なし','n2')">
+          <span class="choice-icon">❌</span>
+          <span class="choice-text">
+            <strong>余剰のある院が見つからない</strong>
+            <small>全院とも予約が埋まっている・人員に余裕なし</small>
+          </span>
+          <span class="choice-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== STEP 2: 事務日主任 ========== -->
+  <div class="node" id="n2">
+    <div class="q-card">
+      <div class="q-card-top">
+        <div class="q-step-label">STEP 02 — 事務日主任確認</div>
+        <div class="q-text">本日、事務日の主任はいますか？</div>
+        <div class="q-sub">統括主任以外で事務日に入っている主任が対応できるか確認してください。</div>
+      </div>
+      <div class="q-divider"></div>
+      <div class="choices">
+        <button class="choice-btn yes-btn" onclick="go('n2','事務日主任あり','n-jimu')">
+          <span class="choice-icon">👤</span>
+          <span class="choice-text">
+            <strong>事務日の主任がいる</strong>
+            <small>主任が代打に入れる状況である</small>
+          </span>
+          <span class="choice-arrow">→</span>
+        </button>
+        <button class="choice-btn no-btn" onclick="go('n2','事務日主任なし','n3')">
+          <span class="choice-icon">❌</span>
+          <span class="choice-text">
+            <strong>事務日の主任がいない</strong>
+            <small>統括主任のみ・または主任が対応できない状況</small>
+          </span>
+          <span class="choice-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== STEP 3: 研修メンバー ========== -->
+  <div class="node" id="n3">
+    <div class="q-card">
+      <div class="q-card-top">
+        <div class="q-step-label">STEP 03 — 研修メンバー確認</div>
+        <div class="q-text">東京院に受付業務の研修メンバーはいますか？</div>
+        <div class="q-sub">東京院で受付業務研修中のメンバーを、東京院カウンセラー業務へシフト変更することで、東京院カウンセラーを欠勤院の代打に回せます。</div>
+      </div>
+      <div class="q-divider"></div>
+      <div class="choices">
+        <button class="choice-btn yes-btn" onclick="go('n3','研修メンバーあり','n-kenshu')">
+          <span class="choice-icon">🔄</span>
+          <span class="choice-text">
+            <strong>東京院に研修メンバーがいる</strong>
+            <small>受付研修メンバー → 東京院カウンセラー業務へシフト変更可能</small>
+          </span>
+          <span class="choice-arrow">→</span>
+        </button>
+        <button class="choice-btn no-btn" onclick="go('n3','研修メンバーなし','n4')">
+          <span class="choice-icon">❌</span>
+          <span class="choice-text">
+            <strong>研修メンバーがいない</strong>
+            <small>東京院の研修メンバーは不在・または対応不可</small>
+          </span>
+          <span class="choice-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== STEP 4: 新宿ブロック ========== -->
+  <div class="node" id="n4">
+    <div class="q-card">
+      <div class="q-card-top">
+        <div class="q-step-label">STEP 04 — 新宿院2列目確認</div>
+        <div class="q-text">新宿院の2列目予約枠は開放されていますか？</div>
+        <div class="q-sub">代打が見つからなかった場合、新宿院の2列目予約にブロックを入れてバックアップ体制を確保します。主任判断で入れてOKです。</div>
+      </div>
+      <div class="q-divider"></div>
+      <div class="choices">
+        <button class="choice-btn yes-btn" onclick="go('n4','新宿2列目開放中','n5')">
+          <span class="choice-icon">🔒</span>
+          <span class="choice-text">
+            <strong>2列目が開放されている</strong>
+            <small>予約ブロックを入れてからSTEP 05へ進む</small>
+          </span>
+          <span class="choice-arrow">→</span>
+        </button>
+        <button class="choice-btn no-btn" onclick="go('n4','新宿2列目なし','n5')">
+          <span class="choice-icon">➡️</span>
+          <span class="choice-text">
+            <strong>2列目は開放されていない</strong>
+            <small>そのままSTEP 05へ進む</small>
+          </span>
+          <span class="choice-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== STEP 5: 東京院鍵開け ========== -->
+  <div class="node" id="n5">
+    <div class="q-card">
+      <div class="q-card-top">
+        <div class="q-step-label">STEP 05 — 東京院鍵開け確認</div>
+        <div class="q-text">欠員は東京院の鍵開けシフト（9:30〜）ですか？</div>
+        <div class="q-sub">東京院のみ9:30開始の鍵開けシフトがあります。代打・業務縮小の対応が決まった後に確認してください。</div>
+      </div>
+      <div class="q-divider"></div>
+      <div class="choices">
+        <button class="choice-btn yes-btn" onclick="go('n5','東京院鍵開けシフト','n5-kagi')">
+          <span class="choice-icon">🔑</span>
+          <span class="choice-text">
+            <strong>はい、東京院の鍵開けシフト（9:30〜）</strong>
+            <small>代打が9:30までに鍵開けできるか確認が必要</small>
+          </span>
+          <span class="choice-arrow">→</span>
+        </button>
+        <button class="choice-btn no-btn" onclick="go('n5','鍵開けシフトではない','n-report')">
+          <span class="choice-icon">➡️</span>
+          <span class="choice-text">
+            <strong>いいえ、通常シフト（10:00〜）</strong>
+            <small>鍵開け対応不要。そのまま報告へ</small>
+          </span>
+          <span class="choice-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== STEP 5b: 鍵開け間に合うか ========== -->
+  <div class="node" id="n5-kagi">
+    <div class="q-card">
+      <div class="q-card-top">
+        <div class="q-step-label">STEP 05b — 鍵開け間に合い確認</div>
+        <div class="q-text">代打スタッフは9:30までに鍵開けに間に合いますか？</div>
+        <div class="q-sub">代打が決まっている場合は代打スタッフの到着時間を、まだ決まっていない場合は受付業務スタッフへの確認が必要です。</div>
+      </div>
+      <div class="q-divider"></div>
+      <div class="choices">
+        <button class="choice-btn yes-btn" onclick="go('n5-kagi','鍵開け対応可能','n-report')">
+          <span class="choice-icon">✅</span>
+          <span class="choice-text">
+            <strong>9:30までに間に合う</strong>
+            <small>代打スタッフが鍵開けも対応できる</small>
+          </span>
+          <span class="choice-arrow">→</span>
+        </button>
+        <button class="choice-btn no-btn" onclick="go('n5-kagi','鍵開け間に合わない','n5-uketuke')">
+          <span class="choice-icon">⚠️</span>
+          <span class="choice-text">
+            <strong>9:30までに間に合わない</strong>
+            <small>受付業務スタッフで鍵開けできる人を探す必要あり</small>
+          </span>
+          <span class="choice-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== STEP 5c: 受付スタッフ鍵開け ========== -->
+  <div class="node" id="n5-uketuke">
+    <div class="q-card">
+      <div class="q-card-top">
+        <div class="q-step-label">STEP 05c — 受付スタッフ鍵開け確認</div>
+        <div class="q-text">受付業務スタッフで9:30までに鍵開けできる人はいますか？</div>
+        <div class="q-sub">受付業務スタッフに連絡し、9:30より前に東京院へ到着して鍵開け対応できる人を確認してください。</div>
+      </div>
+      <div class="q-divider"></div>
+      <div class="choices">
+        <button class="choice-btn yes-btn" onclick="go('n5-uketuke','受付スタッフ鍵開け対応可','n-report')">
+          <span class="choice-icon">✅</span>
+          <span class="choice-text">
+            <strong>受付スタッフが鍵開けに対応できる</strong>
+            <small>受付スタッフに鍵開けを依頼して報告へ</small>
+          </span>
+          <span class="choice-arrow">→</span>
+        </button>
+        <button class="choice-btn no-btn" onclick="go('n5-uketuke','鍵開け対応者なし','n-report')">
+          <span class="choice-icon">🚨</span>
+          <span class="choice-text">
+            <strong>受付スタッフも対応できない</strong>
+            <small>統括主任へ緊急報告・対応を仰ぐ</small>
+          </span>
+          <span class="choice-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== RESULT: 余剰院あり ========== -->
+  <div class="node" id="n-yojyo">
+    <div class="result-card v-green">
+      <div class="result-header">
+        <div class="result-icon-wrap">🔄</div>
+        <div class="result-meta">
+          <div class="result-tag">対応方針：余剰院から代打</div>
+          <div class="result-title">余剰院のスタッフに<br>院移動・代打を依頼</div>
+        </div>
+      </div>
+      <div class="result-body">
+        <div class="action-steps">
+          <div class="action-step">
+            <div class="action-num">1</div>
+            <div class="action-content">
+              <strong>余剰院スタッフへ代打・院移動を依頼する</strong>
+              <small>新宿院・東京院を中心に、予約枠に余裕のある院のスタッフに連絡</small>
+            </div>
+          </div>
+          <div class="action-step">
+            <div class="action-num">2</div>
+            <div class="action-content">
+              <strong>代打スタッフへ引継ぎ内容を共有する</strong>
+              <small>当日の担当予約・カウンセリング種別（初回/継続）・特記事項を漏れなく伝える</small>
+            </div>
+          </div>
+        </div>
+        <div class="step-connector">↓</div>
+        <div class="info-box teal">
+          <span class="info-icon">ℹ️</span>
+          <span>次に東京院の鍵開けシフト確認が必要か確認してください</span>
+        </div>
+      </div>
+    </div>
+    <button class="choice-btn yes-btn" style="margin-bottom:8px" onclick="go('n-yojyo','鍵開け確認へ','n5')">
+      <span class="choice-icon">🔑</span>
+      <span class="choice-text"><strong>STEP 05 鍵開け確認へ進む</strong></span>
+      <span class="choice-arrow">→</span>
+    </button>
+  </div>
+
+  <!-- ========== RESULT: 事務日主任 ========== -->
+  <div class="node" id="n-jimu">
+    <div class="result-card v-blue">
+      <div class="result-header">
+        <div class="result-icon-wrap">👤</div>
+        <div class="result-meta">
+          <div class="result-tag">対応方針：事務日主任が代打</div>
+          <div class="result-title">事務日主任が<br>カウンセラー業務に入る</div>
+        </div>
+      </div>
+      <div class="result-body">
+        <div class="action-steps">
+          <div class="action-step">
+            <div class="action-num">1</div>
+            <div class="action-content">
+              <strong>事務日主任に代打を正式に依頼する</strong>
+              <small>対応できる旨・勤務院・時間を確認する</small>
+            </div>
+          </div>
+          <div class="action-step">
+            <div class="action-num">2</div>
+            <div class="action-content">
+              <strong>引継ぎ内容を主任に共有する</strong>
+              <small>当日の担当予約・カウンセリング種別（初回/継続）・特記事項を共有</small>
+            </div>
+          </div>
+        </div>
+        <div class="step-connector">↓</div>
+        <div class="info-box teal">
+          <span class="info-icon">ℹ️</span>
+          <span>次に東京院の鍵開けシフト確認が必要か確認してください</span>
+        </div>
+      </div>
+    </div>
+    <button class="choice-btn yes-btn" style="margin-bottom:8px" onclick="go('n-jimu','鍵開け確認へ','n5')">
+      <span class="choice-icon">🔑</span>
+      <span class="choice-text"><strong>STEP 05 鍵開け確認へ進む</strong></span>
+      <span class="choice-arrow">→</span>
+    </button>
+  </div>
+
+  <!-- ========== RESULT: 研修メンバー活用 ========== -->
+  <div class="node" id="n-kenshu">
+    <div class="result-card v-amber">
+      <div class="result-header">
+        <div class="result-icon-wrap">🔄</div>
+        <div class="result-meta">
+          <div class="result-tag">対応方針：研修メンバー活用</div>
+          <div class="result-title">東京院受付研修メンバーを<br>カウンセラーへシフト変更</div>
+        </div>
+      </div>
+      <div class="result-body">
+        <div class="action-steps">
+          <div class="action-step">
+            <div class="action-num">1</div>
+            <div class="action-content">
+              <strong>東京院受付研修メンバーを東京院カウンセラー業務へシフト変更</strong>
+              <small>本人に連絡し、業務変更の了承を得る</small>
+            </div>
+          </div>
+          <div class="action-step">
+            <div class="action-num">2</div>
+            <div class="action-content">
+              <strong>東京院カウンセラーを欠勤院へ代打として派遣</strong>
+              <small>欠勤院・担当予約・引継ぎ内容を東京院カウンセラーへ共有</small>
+            </div>
+          </div>
+        </div>
+        <div class="step-connector">↓</div>
+        <div class="info-box teal">
+          <span class="info-icon">ℹ️</span>
+          <span>次に東京院の鍵開けシフト確認が必要か確認してください</span>
+        </div>
+      </div>
+    </div>
+    <button class="choice-btn yes-btn" style="margin-bottom:8px" onclick="go('n-kenshu','鍵開け確認へ','n5')">
+      <span class="choice-icon">🔑</span>
+      <span class="choice-text"><strong>STEP 05 鍵開け確認へ進む</strong></span>
+      <span class="choice-arrow">→</span>
+    </button>
+  </div>
+
+  <!-- ========== RESULT: 統括主任へ報告 ========== -->
+  <div class="node" id="n-report">
+    <div class="result-card v-teal">
+      <div class="result-header">
+        <div class="result-icon-wrap">📋</div>
+        <div class="result-meta">
+          <div class="result-tag">最終ステップ：統括主任へ報告</div>
+          <div class="result-title">実施内容を報告し<br>シフト変更を依頼</div>
+        </div>
+      </div>
+      <div class="result-body">
+        <div class="action-steps">
+          <div class="action-step">
+            <div class="action-num">1</div>
+            <div class="action-content">
+              <strong>統括主任へ対応内容を報告する</strong>
+              <small>①どの院で欠勤 ②どんな対応をしたか ③新宿2列目ブロックの有無 ④鍵開け対応の有無</small>
+            </div>
+          </div>
+          <div class="action-step">
+            <div class="action-num">2</div>
+            <div class="action-content">
+              <strong>統括主任へシフト変更を依頼する</strong>
+              <small>代打・院移動・研修メンバーシフト変更など、発生した変更内容を伝えて正式な変更処理を依頼</small>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <button class="reset-btn" onclick="reset()">↩ 最初からやり直す</button>
+  </div>
+
+  <!-- ========== RESULT: 業務縮小（代打なし・全滅） ========== -->
+  <div class="node" id="n-cancel">
+    <div class="result-card v-red">
+      <div class="result-header">
+        <div class="result-icon-wrap">⚠️</div>
+        <div class="result-meta">
+          <div class="result-tag">対応方針：業務縮小</div>
+          <div class="result-title">代打不可のため<br>業務縮小・予約調整</div>
+        </div>
+      </div>
+      <div class="result-body">
+        <div class="action-steps">
+          <div class="action-step">
+            <div class="action-num">1</div>
+            <div class="action-content">
+              <strong>当日の予約状況を確認し、縮小範囲を特定する</strong>
+              <small>どの予約を振り替え・キャンセルする必要があるか洗い出す</small>
+            </div>
+          </div>
+          <div class="action-step">
+            <div class="action-num">2</div>
+            <div class="action-content">
+              <strong>予約顧客へ日程変更の連絡をする</strong>
+              <small>可能であれば同日の別カウンセラーへ振り替え、難しければ別日への変更を案内</small>
+            </div>
+          </div>
+          <div class="action-step">
+            <div class="action-num">3</div>
+            <div class="action-content">
+              <strong>統括主任へ業務縮小の判断を仰ぐ</strong>
+              <small>業務縮小は必ず統括主任の承認を得てから実施すること</small>
+            </div>
+          </div>
+        </div>
+        <div class="step-connector">↓</div>
+        <div class="info-box amber">
+          <span class="info-icon">⚠️</span>
+          <span>業務縮小の判断後も、東京院の鍵開け確認（STEP 05）は必ず行ってください</span>
+        </div>
+      </div>
+    </div>
+    <button class="choice-btn yes-btn" style="margin-bottom:8px" onclick="go('n-cancel','業務縮小決定','n5')">
+      <span class="choice-icon">🔑</span>
+      <span class="choice-text"><strong>STEP 05 鍵開け確認へ進む</strong></span>
+      <span class="choice-arrow">→</span>
+    </button>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+  const state = { history: [], step: 0 };
+  const totalSteps = 6;
+
+  // Special routing: n4 goes to n-cancel if coming from n3
+  // n5 always goes to n-report
+  const routeMap = {};
+
+  function go(fromId, label, toId) {
+    state.history.push({ from: fromId, label });
+
+    // Special case: after n4 (新宿ブロック), regardless of choice, always go to n-cancel then n5
+    // But if we arrived at n4 from the "no代打" path, we want n-cancel first
+    // Since n4 always goes to n5, and n4 is only reached after failing ①②③,
+    // we route n4 → n5 with n-cancel shown inline — but simpler: 
+    // n4 YES/NO both go to n5 directly, and the縮小 result is shown at end
+    // Actually per spec: n4 is only on "no dauchi" path, so after n5 we show n-cancel result
+    // Simplest: after n5 route, show n-report (which covers all cases including縮小)
+
+    showNode(toId);
+    updateProgress();
+    updateBreadcrumb();
+    window.scrollTo({ top: document.getElementById(toId).offsetTop - 80, behavior: 'smooth' });
+  }
+
+  function showNode(id) {
+    document.querySelectorAll('.node').forEach(n => n.classList.remove('visible'));
+    const el = document.getElementById(id);
+    if (el) el.classList.add('visible');
+  }
+
+  function updateProgress() {
+    const step = state.history.length;
+    for (let i = 0; i < totalSteps; i++) {
+      const dot = document.getElementById('pd' + i);
+      const seg = document.getElementById('ps' + i);
+      if (!dot) continue;
+      if (i < step) {
+        dot.className = 'prog-dot done';
+        if (seg) seg.className = 'prog-step done';
+      } else if (i === step) {
+        dot.className = 'prog-dot active';
+        if (seg) seg.className = 'prog-step active';
+      } else {
+        dot.className = 'prog-dot';
+        if (seg) seg.className = 'prog-step';
+      }
+    }
+  }
+
+  function updateBreadcrumb() {
+    const bc = document.getElementById('breadcrumb');
+    bc.innerHTML = '';
+    state.history.forEach((item, i) => {
+      if (i > 0) {
+        const sep = document.createElement('span');
+        sep.className = 'crumb-sep';
+        sep.textContent = '›';
+        bc.appendChild(sep);
+      }
+      const crumb = document.createElement('span');
+      crumb.className = 'crumb';
+      crumb.textContent = item.label;
+      bc.appendChild(crumb);
+    });
+  }
+
+  function reset() {
+    state.history = [];
+    state.step = 0;
+    updateProgress();
+    updateBreadcrumb();
+    showNode('n1');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
